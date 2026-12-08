@@ -1,0 +1,100 @@
+[
+{
+"slug": "new-york",
+"name": "New York",
+"s": "map",
+"date": "2026-10-18",
+"vid": "1-pOH2Ze1Lw"
+},
+{
+"slug": "sf",
+"name": "SF",
+"s": "map",
+"date": "2026-10-24",
+"vid": "FPuBy-cNkcM"
+},
+{
+"slug": "rio",
+"name": "Rio",
+"s": "map",
+"date": "2026-10-31",
+"vid": "C-jaY5emrP4"
+},
+{
+"slug": "kyoto",
+"name": "Kyoto",
+"s": "map",
+"date": "2026-11-07",
+"vid": "wbCPT1xYH6c"
+},
+{
+"slug": "zanzibar",
+"name": "Zanzibar",
+"s": "map",
+"date": "2026-11-14",
+"vid": "_vzoEkPlOiI"
+},
+{
+"slug": "paris",
+"name": "Paris",
+"s": "map",
+"date": "2026-11-21",
+"vid": "Y3ztgqR9vjQ"
+},
+{
+"slug": "spaghetti",
+"name": "Spaghetti",
+"s": "table",
+"date": "2026-11-24",
+"vid": "WuNoDl6e3_c"
+},
+{
+"slug": "socrates",
+"name": "Socrates",
+"s": "life",
+"date": "2026-11-26",
+"vid": "xP4oDQ3wKrI"
+},
+{
+"slug": "seoul",
+"name": "Seoul",
+"s": "map",
+"date": "2026-11-28",
+"vid": "wb8snMxXUck"
+},
+{
+"slug": "donut",
+"name": "Donut",
+"s": "table",
+"date": "2026-12-01",
+"vid": "ge132iLbm9s"
+},
+{
+"slug": "2019",
+"name": "2019",
+"s": "timeline",
+"date": "2026-12-02",
+"vid": "xLV9BTYfCxQ"
+},
+{
+"slug": "kant",
+"name": "Kant",
+"s": "life",
+"date": "2026-12-03",
+"vid": "jOdH1bcKSEc"
+},
+{
+"slug": "kyiv",
+"name": "Kyiv",
+"s": "map",
+"date": "2026-12-05",
+"vid": "qzcFGcrOdKY"
+},
+{
+"slug": "wings",
+"name": "Wings",
+"s": "table",
+"date": "2026-12-08",
+"vid": "qh-uMJB5m-E"
+}
+]
