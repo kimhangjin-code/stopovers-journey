@@ -150,7 +150,7 @@ select.pill option{color:#10282b}
 </main>
 <footer class="band foot">
   <p data-i="foot"></p>
-  <div class="row"><button class="pill" id="share" data-i="share"></button><button class="pill" id="reset" data-i="reset"></button></div>
+  <div class="row"><button class="pill" id="pass" data-i="passBtn"></button><button class="pill" id="share" data-i="share"></button><button class="pill" id="reset" data-i="reset"></button></div>
 </footer>
 
 <section class="ov" id="play" role="dialog" aria-modal="true" aria-labelledby="pName">
@@ -185,6 +185,14 @@ select.pill option{color:#10282b}
     <div class="qmsg" id="qMsg"></div>
     <div class="choices" id="choices"></div>
     <div class="row" style="justify-content:center" id="qAct"></div>
+  </div>
+</section>
+<section class="ov" id="passOv" role="dialog" aria-modal="true" aria-labelledby="passT">
+  <div class="qwrap">
+    <div class="qtop"><h2 id="passT"></h2><button class="x" id="passClose" aria-label="Close">×</button></div>
+    <img id="passImg" alt="" style="width:100%;max-width:540px;justify-self:center;border-radius:14px;-webkit-touch-callout:default">
+    <p class="qmsg" id="passHint"></p>
+    <div class="row" style="justify-content:center" id="passAct"></div>
   </div>
 </section>
 <div class="toast" id="toast"></div>
@@ -335,6 +343,7 @@ const KM={d:0,f:1,j:2,arrowleft:0,arrowdown:1,arrowright:2};
 document.addEventListener("keydown",e=>{
   if($("play").classList.contains("on")){if(e.key==="Escape"){closePlay();return}const l=KM[String(e.key).toLowerCase()];if(l!==undefined&&running){e.preventDefault();if(!e.repeat)press(l)}}
   else if($("quiz").classList.contains("on")&&e.key==="Escape")closeQuiz();
+  else if($("passOv").classList.contains("on")&&e.key==="Escape")closePass();
 });
 const tapAt=cx0=>{const g=geo(),r=cv.getBoundingClientRect(),x=cx0-r.left;press(Math.max(0,Math.min(2,Math.floor((x-g.x0)/g.lw))))};
 if(window.PointerEvent)cv.addEventListener("pointerdown",e=>tapAt(e.clientX));else cv.addEventListener("touchstart",e=>{e.preventDefault();for(let i=0;i<e.changedTouches.length;i++)tapAt(e.changedTouches[i].clientX)},{passive:false});
@@ -359,7 +368,7 @@ $("next").addEventListener("click",()=>{const rest=T.filter(t=>!has(t)&&t!==cur)
 
 let Q=null;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const x=a[i];a[i]=a[j];a[j]=x}return a}
-function startQuiz(){if(T.length<4)return;actx();ac.resume();Q={i:0,score:0,right:0,list:shuffle(T.slice()).slice(0,Math.min(8,T.length))};Q.n=Q.list.length;$("quiz").classList.add("on");document.body.style.overflow="hidden";round()}
+function startQuiz(list){if(T.length<4)return;actx();ac.resume();const fixed=Array.isArray(list)&&list.length>=4;Q={i:0,score:0,right:0,ch:fixed?CHL:null,list:fixed?list.slice():shuffle(T.slice()).slice(0,Math.min(8,T.length))};Q.n=Q.list.length;$("quiz").classList.add("on");document.body.style.overflow="hidden";round()}
 function round(){
   const t=Q.list[Q.i],l=L();Q.ans=false;
   const same=shuffle(T.filter(x=>x!==t&&x.s===t.s)).slice(0,2);
@@ -385,10 +394,13 @@ $("choices").addEventListener("click",e=>{
 function endQuiz(){
   const l=L();
   $("qBar").style.width="100%";S.qBest=Math.max(S.qBest||0,Q.score);save();
-  $("qTitle").textContent=l.quiz;$("qMsg").textContent=fm(l.qEnd,{c:Q.right,n:Q.n,s:nf(Q.score)})+` · ${l.best} ${nf(S.qBest)}`;
+  let msg=fm(l.qEnd,{c:Q.right,n:Q.n,s:nf(Q.score)})+` · ${l.best} ${nf(S.qBest)}`;
+  if(Q.ch){const k=Q.score>Q.ch.s?"chWin":Q.score<Q.ch.s?"chLose":"chTie";msg=fm(l[k],{s:nf(Q.ch.s)})+" "+msg}
+  $("qTitle").textContent=l.quiz;$("qMsg").textContent=msg;
   $("choices").innerHTML=Q.list.map(t=>`<a class="ch" href="${yt(t)}" target="_blank" rel="noopener"><img src="img/s/${t.slug}.jpg" alt=""><span>${esc(t.name)}</span></a>`).join("");
-  $("qAct").innerHTML=`<button class="pill" id="qShare">${esc(l.qShare)}</button><button class="pill solid" id="qAgain">${esc(l.qAgain)}</button>`;
-  $("qAgain").onclick=startQuiz;$("qShare").onclick=()=>copy(fm(l.qShareTxt,{c:Q.right,n:Q.n,s:nf(Q.score)})+" "+location.href.split("?")[0]);
+  $("qAct").innerHTML=`<button class="pill" id="qShare">${esc(l.chShare)}</button><button class="pill solid" id="qAgain">${esc(l.qAgain)}</button>`;
+  $("qAgain").onclick=startQuiz;const link=SITE+"?c="+Q.list.map(t=>t.slug).join(".")+"&s="+Q.score+"&r="+Q.right;
+  $("qShare").onclick=()=>shareOut(fm(l.qShareTxt,{c:Q.right,n:Q.n,s:nf(Q.score)}),link);
 }
 function closeQuiz(){stopAudio();$("quiz").classList.remove("on");document.body.style.overflow="";tab(false)}
 $("qClose").addEventListener("click",closeQuiz);
@@ -398,7 +410,63 @@ $("tJourney").addEventListener("click",()=>tab(false));
 
 function toast(s){const e=$("toast");e.textContent=s;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display="none"},3600)}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast(L().copied)}catch(e){toast(txt)}}
-$("share").addEventListener("click",()=>copy(fm(L().shareTxt,{n:T.filter(has).length,t:T.length})+" "+location.href.split("?")[0]));
+const SITE=location.origin+location.pathname;
+async function shareOut(txt,url){if(navigator.share){try{await navigator.share({text:txt,url:url});return}catch(e){if(e&&e.name==="AbortError")return}}copy(txt+" "+url)}
+$("share").addEventListener("click",()=>shareOut(fm(L().shareTxt,{n:T.filter(has).length,t:T.length}),SITE));
+
+/* challenge link: ?c=slug.slug...&s=score&r=right */
+let CHL=null;
+function readChallenge(){
+  try{const q=location.search,c=(q.match(/[?&]c=([\w.-]+)/)||[])[1];if(!c)return;
+    const list=c.split(".").map(s=>T.find(t=>t.slug===s)).filter(Boolean);if(list.length<4)return;
+    CHL={list:list,n:list.length,s:+((q.match(/[?&]s=(\d+)/)||[])[1]||0),r:+((q.match(/[?&]r=(\d+)/)||[])[1]||0)};
+    const lg=(q.match(/[?&]lang=([a-z]+)/)||[])[1];if(history.replaceState)history.replaceState(null,"",location.pathname+(lg?"?lang="+lg:""));
+    const l=L();tab(true);$("quiz").classList.add("on");document.body.style.overflow="hidden";
+    $("qTitle").textContent=l.quiz;$("qBar").style.width="0%";$("qMsg").textContent=fm(l.chIntro,{r:CHL.r,n:CHL.n,s:nf(CHL.s)});
+    $("choices").innerHTML="";
+    $("qAct").innerHTML=`<button class="pill solid" id="chGo">${esc(l.chGo)}</button>`;$("chGo").onclick=()=>startQuiz(CHL.list);$("chGo").focus();
+  }catch(e){}
+}
+
+/* passport image */
+const loadImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const GHEX={gold:"#e8b931",silver:"#b9c4cc",bronze:"#c47a45"};
+async function passport(){
+  const l=L(),n=T.length;if(!n)return;
+  const W=1080,pad=64,gap=18,cols=n<=9?3:n<=16?4:n<=25?5:6,cell=(W-pad*2-gap*(cols-1))/cols,rows=Math.ceil(n/cols),top=330,H=Math.round(top+rows*(cell+gap)+190);
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const F=(w,z)=>w+" "+z+'px "Apple SD Gothic Neo","Hiragino Sans","PingFang SC","Noto Sans",system-ui,sans-serif';
+  const fit=(s,w,z,y,col)=>{x.font=F(800,z);while(x.measureText(s).width>w&&z>18){z-=2;x.font=F(800,z)}x.fillStyle=col;x.fillText(s,W/2,y)};
+  if(S.lang==="ar"&&"direction" in x)x.direction="rtl";
+  x.fillStyle="#0e2b2e";x.fillRect(0,0,W,H);x.strokeStyle="#e8b931";x.lineWidth=4;x.strokeRect(26,26,W-52,H-52);
+  x.textAlign="center";x.textBaseline="alphabetic";
+  fit(l.passWord,W-160,40,120,"#e8b931");fit(l.title,W-160,68,210,"#f3eee4");fit(fm(l.stamps,{a:T.filter(has).length,b:n}),W-160,38,272,"#a9c1bf");
+  const imgs=await Promise.all(T.map(t=>loadImg(`img/s/${t.slug}.jpg`).catch(()=>null)));
+  T.forEach((t,i)=>{
+    const cx0=pad+(i%cols)*(cell+gap),cy0=top+Math.floor(i/cols)*(cell+gap),g=S.got[t.slug],r=16;
+    x.save();x.beginPath();x.moveTo(cx0+r,cy0);x.arcTo(cx0+cell,cy0,cx0+cell,cy0+cell,r);x.arcTo(cx0+cell,cy0+cell,cx0,cy0+cell,r);x.arcTo(cx0,cy0+cell,cx0,cy0,r);x.arcTo(cx0,cy0,cx0+cell,cy0,r);x.clip();
+    if(imgs[i])x.drawImage(imgs[i],cx0,cy0,cell,cell);else{x.fillStyle="#143a3e";x.fillRect(cx0,cy0,cell,cell)}
+    x.fillStyle=g?"rgba(7,23,25,.25)":"rgba(7,23,25,.72)";x.fillRect(cx0,cy0,cell,cell);
+    x.fillStyle="rgba(7,23,25,.7)";x.fillRect(cx0,cy0+cell*.78,cell,cell*.22);
+    x.font=F(800,Math.round(cell*.11));x.fillStyle="#f3eee4";x.fillText(t.name,cx0+cell/2,cy0+cell*.93);x.restore();
+    if(g){const col=GHEX[g],R=cell*.3;x.save();x.translate(cx0+cell*.62,cy0+cell*.38);x.rotate(-.22);
+      x.globalAlpha=.92;x.beginPath();x.arc(0,0,R,0,7);x.fillStyle="rgba(14,43,46,.55)";x.fill();x.lineWidth=6;x.strokeStyle=col;x.stroke();
+      x.beginPath();x.arc(0,0,R-10,0,7);x.lineWidth=2;x.stroke();
+      x.fillStyle=col;x.font=F(800,Math.round(R*.5));x.textBaseline="middle";x.fillText(l[g],0,0,R*1.7);x.restore()}
+  });
+  x.textBaseline="alphabetic";fit("thestopovers.com",W-160,46,H-110,"#f3eee4");fit("Every track begins as a poem.",W-160,30,H-62,"#e8b931");
+  return c;
+}
+$("pass").addEventListener("click",async()=>{
+  const l=L();const c=await passport();if(!c)return;const url=c.toDataURL("image/jpeg",.9);
+  $("passT").textContent=l.passBtn;$("passImg").src=url;$("passHint").textContent=l.passHint;
+  let act=`<a class="pill" id="passDl" download="stopovers-passport.jpg" href="${url}">⬇ ${esc(l.passWord)}</a>`;
+  $("passAct").innerHTML=act;
+  if(c.toBlob&&navigator.canShare)c.toBlob(b=>{try{const f=new File([b],"stopovers-passport.jpg",{type:"image/jpeg"});if(navigator.canShare({files:[f]})){$("passAct").insertAdjacentHTML("afterbegin",`<button class="pill solid" id="passSh">${esc(l.shareB)}</button>`);$("passSh").onclick=()=>navigator.share({files:[f],text:fm(l.shareTxt,{n:T.filter(has).length,t:T.length})+" "+SITE}).catch(()=>{})}}catch(e){}},"image/jpeg",.9);
+  $("passOv").classList.add("on");document.body.style.overflow="hidden";
+});
+function closePass(){$("passOv").classList.remove("on");document.body.style.overflow=""}
+$("passClose").addEventListener("click",closePass);
 let armed=false;
 $("reset").addEventListener("click",()=>{if(!armed){armed=true;$("reset").textContent=L().resetQ;setTimeout(()=>{armed=false;texts()},3000);return}S={got:{},best:{},at:"map",lang:S.lang,lv:S.lv,qBest:0,seen:S.seen};save();armed=false;render()});
 
@@ -413,6 +481,7 @@ function start(){
     const first=!S.seen.length;S.seen=T.map(t=>t.slug);save();
     render();
     if(!first&&fresh.length)toast(L().newB+": "+fresh.map(t=>t.name).join(", "));
+    readChallenge();
   }).catch(()=>{$("grid").innerHTML=`<p class="empty">${esc(L().audioErr)}</p>`});
 }
 start();
