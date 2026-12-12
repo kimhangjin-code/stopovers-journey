@@ -57,6 +57,9 @@ h1,h2,h3{font-family:Archivo,"Apple SD Gothic Neo",sans-serif;font-weight:800;le
 .stamp{position:absolute;top:10px;right:10px;width:66px;height:66px;border-radius:50%;border:3px double var(--g);color:var(--g);background:rgba(16,40,43,.7);display:grid;place-items:center;font:800 11px/1.05 Archivo,"Apple SD Gothic Neo",sans-serif;text-align:center;transform:rotate(-14deg);padding:6px}
 .foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line)}
 .foot p{margin:0;color:var(--mute);font-size:14px}
+.soc{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 22px}
+.soc a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:15px;font-weight:700;text-decoration:none}
+.soc a:hover,.soc a:focus-visible{text-decoration:underline;text-underline-offset:4px}
 .ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;display:none;background:#071719;color:#f3eee4}
 .ov.on{display:block}
 .stage{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
@@ -129,6 +132,7 @@ select.pill option{color:#10282b}
 [dir=rtl] .stamp{right:auto;left:10px}
 .empty{color:var(--mute);padding:24px 0}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MusicGroup", "name": "The Stopovers", "url": "https://thestopovers.com/", "sameAs": ["https://www.youtube.com/@TheStopovers", "https://open.spotify.com/artist/6sA59UgPSpVSjuIqgzl4lm", "https://music.apple.com/artist/the-stopovers/6824130208", "https://www.instagram.com/thestopovers/", "https://www.tiktok.com/@the.stopovers", "https://x.com/the_stopovers"]}</script>
 </head>
 <body>
 <header class="band top">
@@ -151,6 +155,7 @@ select.pill option{color:#10282b}
 <footer class="band foot">
   <p data-i="foot"></p>
   <div class="row"><button class="pill" id="pass" data-i="passBtn"></button><button class="pill" id="share" data-i="share"></button><button class="pill" id="reset" data-i="reset"></button></div>
+  <nav class="soc" dir="ltr" aria-label="The Stopovers"><a href="https://www.youtube.com/@TheStopovers" target="_blank" rel="me noopener">YouTube</a><a href="https://open.spotify.com/artist/6sA59UgPSpVSjuIqgzl4lm" target="_blank" rel="me noopener">Spotify</a><a href="https://music.apple.com/artist/the-stopovers/6824130208" target="_blank" rel="me noopener">Apple Music</a><a href="https://www.instagram.com/thestopovers/" target="_blank" rel="me noopener">Instagram</a><a href="https://www.tiktok.com/@the.stopovers" target="_blank" rel="me noopener">TikTok</a><a href="https://x.com/the_stopovers" target="_blank" rel="me noopener">X</a></nav>
 </footer>
 
 <section class="ov" id="play" role="dialog" aria-modal="true" aria-labelledby="pName">
