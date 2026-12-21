@@ -131,5 +131,19 @@
 "s": "map",
 "date": "2026-12-19",
 "vid": "ywZFbe5m_wE"
+},
+{
+"slug": "january",
+"name": "January",
+"s": "calendar",
+"date": "2026-12-21",
+"vid": "w8HOVmufw8E"
+},
+{
+"slug": "espresso",
+"name": "Espresso",
+"s": "table",
+"date": "2026-12-22",
+"vid": "kXg5vq1gNJI"
 }
 ]
