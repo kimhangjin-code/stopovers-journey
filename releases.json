@@ -173,5 +173,19 @@
 "s": "life",
 "date": "2026-12-30",
 "vid": "MmdIeG4bgx4"
+},
+{
+"slug": "auckland",
+"name": "Auckland",
+"s": "map",
+"date": "2027-01-02",
+"vid": "Fu3SUgU7w_Y"
+},
+{
+"slug": "2008",
+"name": "2008",
+"s": "timeline",
+"date": "2027-01-02",
+"vid": "viboWw6O3MI"
 }
 ]
